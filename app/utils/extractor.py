@@ -1,7 +1,7 @@
 # app/utils/extractor.py
 import os
 import io
-import glob  # Used for wildcard matching on Windows paths
+import glob  
 import docx
 import easyocr
 import numpy as np

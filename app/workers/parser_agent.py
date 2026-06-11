@@ -8,7 +8,6 @@ class JDBreakdown:
 
 class ParserAgent:
     async def parse_cv_structured(self, text: str) -> CandidateProfile:
-        # Added name="" to match your core model's required initializer parameters
         return CandidateProfile(name="", email="", current_title="", skills=[])
 
     async def parse_jd_structured(self, jd_text: str) -> JDBreakdown:
