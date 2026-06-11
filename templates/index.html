@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recruitment Agent - Control Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+    <div class="max-w-6xl mx-auto py-12 px-4">
+        <header class="mb-10 flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-800 pb-6">
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight text-white mb-2">AI CV Sorter Framework</h1>
+                <p class="text-slate-400">Enterprise recruitment pipeline with semantic graph search and collision prevention rules.</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <input type="text" id="recruiter_id" name="recruiter_id" required value="Recruiter_Alpha"
+                    class="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:border-indigo-500 text-sm font-semibold">
+            </div>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-10">
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Total Profiles Indexed</div>
+                <div class="text-2xl font-black text-white" id="stat_total">--</div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Active Owners</div>
+                <div class="text-2xl font-black text-emerald-400" id="stat_recruiters">--</div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Deduplication Intercepts</div>
+                <div class="text-2xl font-black text-indigo-400" id="stat_dedup">--</div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Cross-User Collisions blocked</div>
+                <div class="text-2xl font-black text-rose-400" id="stat_collisions">--</div>
+            </div>
+        </section>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-8">
+                <section class="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        Semantic Vector Search Engine
+                    </h2>
+                    <form id="searchForm" class="flex gap-3">
+                        <input type="text" id="searchQuery" required placeholder="Search by skills, titles, or concepts..."
+                            class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-6 py-3 rounded-lg shadow transition focus:outline-none">
+                            Query Database
+                        </button>
+                    </form>
+                    <div id="searchResultsContainer" class="mt-6 space-y-3 hidden"></div>
+                </section>
+
+                <section class="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl hidden" id="outputSection">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-white">Pipeline Execution Output</h2>
+                        <span id="batchProgressTracker" class="text-xs font-mono bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-full text-indigo-400 font-bold"></span>
+                    </div>
+                    <div id="batchSummaryContainer" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+                </section>
+            </div>
+
+            <div class="space-y-8">
+                <section class="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Batch Ingestion Queue
+                    </h2>
+                    <form id="uploadForm" class="space-y-4">
+                        <div class="border-2 border-dashed border-slate-700 hover:border-slate-500 rounded-xl p-6 text-center bg-slate-900/50 cursor-pointer transition relative">
+                            <input type="file" id="files" name="files" multiple required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div class="space-y-2 pointer-events-none">
+                                <p class="text-sm text-slate-300 font-medium">Select multiple files</p>
+                                <p class="text-xs text-slate-500">PDF, DOCX, PNG, JPG, JPEG</p>
+                            </div>
+                        </div>
+                        <div id="fileList" class="text-xs text-slate-400 space-y-1 max-h-32 overflow-y-auto"></div>
+                        <button type="submit" id="submitBtn" class="w-full bg-slate-700 hover:bg-indigo-600 text-white font-medium py-2.5 px-4 rounded-lg text-sm shadow transition focus:outline-none disabled:opacity-50">
+                            Execute Batch Ingestion
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('files');
+        const fileListDisplay = document.getElementById('fileList');
+        const uploadForm = document.getElementById('uploadForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const outputSection = document.getElementById('outputSection');
+        const summaryContainer = document.getElementById('batchSummaryContainer');
+        const progressTracker = document.getElementById('batchProgressTracker');
+        const searchForm = document.getElementById('searchForm');
+        const searchQuery = document.getElementById('searchQuery');
+        const searchResultsContainer = document.getElementById('searchResultsContainer');
+
+        let metrics = { total: 0, owners: new Set(), dedup: 0, collisions: 0 };
+
+        function updateAnalyticsDisplay() {
+            document.getElementById('stat_total').textContent = metrics.total;
+            document.getElementById('stat_recruiters').textContent = metrics.owners.size;
+            document.getElementById('stat_dedup').textContent = metrics.dedup;
+            document.getElementById('stat_collisions').textContent = metrics.collisions;
+        }
+
+        updateAnalyticsDisplay();
+
+        fileInput.addEventListener('change', () => {
+            fileListDisplay.innerHTML = '';
+            const files = fileInput.files;
+            if (files.length === 0) return;
+
+            const hasImages = Array.from(files).some(file => file.type.startsWith('image/'));
+            
+            if (hasImages && files.length > 1) {
+                alert("Performance Boundary Alert: Image uploads are restricted to 1 file at a time to prevent server timeout degradation.");
+                fileInput.value = "";
+                return;
+            }
+
+            Array.from(files).forEach(file => {
+                fileListDisplay.innerHTML += `<div class="truncate">• ${file.name}</div>`;
+            });
+        });
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const currentRecruiter = document.getElementById('recruiter_id').value;
+            const allFiles = Array.from(fileInput.files);
+            const totalFilesCount = allFiles.length;
+            const CHUNK_SIZE = 10;
+
+            submitBtn.disabled = true;
+            outputSection.classList.remove('hidden');
+            summaryContainer.innerHTML = '';
+
+            for (let startIdx = 0; startIdx < totalFilesCount; startIdx += CHUNK_SIZE) {
+                const chunkFiles = allFiles.slice(startIdx, startIdx + CHUNK_SIZE);
+                const currentBatchNum = Math.floor(startIdx / CHUNK_SIZE) + 1;
+                const totalBatchesCount = Math.ceil(totalFilesCount / CHUNK_SIZE);
+
+                progressTracker.textContent = `BATCH ${currentBatchNum} / ${totalBatchesCount}`;
+                submitBtn.textContent = `Processing Files ${startIdx + 1}-${Math.min(startIdx + CHUNK_SIZE, totalFilesCount)}...`;
+
+                const placeholderCard = document.createElement('div');
+                placeholderCard.className = 'p-3 rounded-lg border text-xs bg-slate-900/50 border-slate-800 text-slate-400 animate-pulse';
+                placeholderCard.id = `batch-loading-placeholder`;
+                placeholderCard.innerHTML = `<div>Transmitting network sub-batch chunk ${currentBatchNum}...</div>`;
+                summaryContainer.insertBefore(placeholderCard, summaryContainer.firstChild);
+
+                const formData = new FormData();
+                formData.append('recruiter_id', currentRecruiter);
+                chunkFiles.forEach(file => formData.append('files', file));
+
+                try {
+                    const response = await fetch('/api/v1/resumes/ingest-batch', { method: 'POST', body: formData });
+                    if (!response.ok) throw new Error('Network chunk routing error.');
+                    
+                    const data = await response.json();
+                    
+                    if (document.getElementById(`batch-loading-placeholder`)) {
+                        document.getElementById(`batch-loading-placeholder`).remove();
+                    }
+
+                    data.summary.forEach(report => {
+                        const card = document.createElement('div');
+                        card.className = 'p-3 rounded-lg border text-xs ';
+                        
+                        if (report.status === 'SUCCESS') {
+                            card.className += 'bg-emerald-950/40 border-emerald-900/60 text-emerald-200';
+                            card.innerHTML = `<div><strong>📄 ${report.filename}</strong> - ${report.detail}</div>`;
+                            metrics.total += 1;
+                            metrics.owners.add(currentRecruiter);
+                        } else {
+                            card.className += 'bg-rose-950/40 border-rose-900/60 text-rose-200';
+                            card.innerHTML = `<div><strong>📄 ${report.filename}</strong> - ${report.detail}</div>`;
+                            if (report.status_code === 409) metrics.collisions += 1;
+                            if (report.status_code === 400) metrics.dedup += 1;
+                        }
+                        summaryContainer.insertBefore(card, summaryContainer.firstChild);
+                    });
+                    updateAnalyticsDisplay();
+                } catch (err) {
+                    if (document.getElementById(`batch-loading-placeholder`)) {
+                        document.getElementById(`batch-loading-placeholder`).remove();
+                    }
+                    const errorCard = document.createElement('div');
+                    errorCard.className = 'p-3 rounded-lg border text-xs bg-rose-950/40 border-rose-900/60 text-rose-400';
+                    errorCard.innerHTML = `<div>Batch execution dropped: ${err.message}</div>`;
+                    summaryContainer.insertBefore(errorCard, summaryContainer.firstChild);
+                }
+            }
+
+            progressTracker.textContent = 'COMPLETE';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Execute Batch Ingestion';
+            fileInput.value = '';
+            fileListDisplay.innerHTML = '';
+        });
+
+        searchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            searchResultsContainer.classList.remove('hidden');
+            searchResultsContainer.innerHTML = '<div class="text-slate-500 animate-pulse text-sm">Running vector distance match matrix...</div>';
+
+            try {
+                const response = await fetch(`/api/v1/resumes/search?query=${encodeURIComponent(searchQuery.value)}`);
+                if (!response.ok) throw new Error('Search execution aborted.');
+                
+                const data = await response.json();
+                searchResultsContainer.innerHTML = '';
+
+                if (!data.results || data.results.length === 0) {
+                    searchResultsContainer.innerHTML = '<div class="text-slate-500 text-sm">Zero semantic profiles matched query string.</div>';
+                    return;
+                }
+
+                data.results.forEach(res => {
+                    const block = document.createElement('div');
+                    block.className = 'p-4 bg-slate-900 border border-slate-700 rounded-lg text-xs space-y-1';
+                    block.innerHTML = `
+                        <div class="flex justify-between font-bold text-slate-200">
+                            <span>👤 ${res.profile.name} (${res.profile.current_title})</span>
+                            <span class="text-indigo-400 font-mono">Match: ${(res.score * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="text-slate-400">Email: ${res.profile.email}</div>
+                    `;
+                    searchResultsContainer.appendChild(block);
+                });
+            } catch (err) {
+                searchResultsContainer.innerHTML = `<div class="text-rose-400 text-xs">${err.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
